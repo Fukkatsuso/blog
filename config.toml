@@ -6,6 +6,9 @@ theme = "hugo-notepadium"
 
 enableRobotsTXT = true
 
+# 記事の更新日時を git の最終コミット日時から決める
+enableGitInfo = true
+
 [markup.highlight]
 codeFences = true
 noClasses = false
