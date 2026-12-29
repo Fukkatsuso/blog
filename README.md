@@ -82,6 +82,17 @@ taichi.vscode-textlint（VSCode の拡張機能）をインストールして se
 
 これにより、ファイル保存時に自動でチェックしてくれる。
 
+## GitHub Actions の依存を固定する
+
+workflow の `uses:` にはタグを書き、実際に使う commit SHA は `.github/workflows/actions.lock` で固定している。
+
+`uses:` を追加、変更したら lockfile を更新してコミットする（Dependabot の PR では自動で更新される）。
+
+```sh
+gh extension install github/gh-actions-lock
+gh actions-lock
+```
+
 ## GAE へデプロイ
 
 ### Cloud Shell 上での準備

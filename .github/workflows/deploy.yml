@@ -18,7 +18,7 @@ jobs:
 
     steps:
       - name: Checkout the repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@v4.4.0
         with:
           submodules: true
 
@@ -37,7 +37,7 @@ jobs:
           echo "HUGO_VERSION=${HUGO_VERSION}" >> "${GITHUB_OUTPUT}"
 
       - name: Setup Hugo
-        uses: peaceiris/actions-hugo@16361eb4acea8698b220b76c0d4e84e1fd22c61d # v2.6.0
+        uses: peaceiris/actions-hugo@v2.6.0
         with:
           hugo-version: '${{ steps.hugo-version.outputs.HUGO_VERSION }}'
 
@@ -45,18 +45,18 @@ jobs:
         run: hugo --minify
 
       - name: Google auth
-        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed # v2.1.13
+        uses: google-github-actions/auth@v2.1.13
         with:
           workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ secrets.GCP_SA_EMAIL }}
 
       - name: Set up Cloud SDK
-        uses: google-github-actions/setup-gcloud@e427ad8a34f8676edf47cf7d7925499adf3eb74f # v2.2.1
+        uses: google-github-actions/setup-gcloud@v2.2.1
         with:
           install_components: app-engine-go
 
       - name: Deploy to GAE
-        uses: google-github-actions/deploy-appengine@a343979004148afb93c94c712b467e8e9f01b06b # v2.1.8
+        uses: google-github-actions/deploy-appengine@v2.1.8
         with:
           deliverables: "app.yaml"
           version: 1.0
