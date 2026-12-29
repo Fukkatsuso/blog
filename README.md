@@ -106,7 +106,7 @@ taichi.vscode-textlint（VSCode の拡張機能）をインストールして se
     gcloud services enable cloudbuild.googleapis.com
     ```
 
-1. サービスアカウント、サービスアカウントキーの作成
+1. サービスアカウントの作成
 
     ```sh
     export SA_NAME=githubactions
@@ -116,9 +116,6 @@ taichi.vscode-textlint（VSCode の拡張機能）をインストールして se
     gcloud iam service-accounts list
 
     export IAM_ACCOUNT=${SA_NAME}@${PROJECT_ID}.iam.gserviceaccount.com
-
-    gcloud iam service-accounts keys create ~/${PROJECT_ID}/${SA_NAME}/key.json \
-      --iam-account ${IAM_ACCOUNT}
     ```
 
 1. role 付与
@@ -144,14 +141,50 @@ taichi.vscode-textlint（VSCode の拡張機能）をインストールして se
       --role='roles/iam.serviceAccountUser'
     ```
 
+1. Workload Identity 連携の設定
+
+    サービスアカウントキーを発行せず、GitHub Actions の OIDC トークンで認証する。
+    このリポジトリの master ブランチで動く workflow だけを許可する。
+
+    ```sh
+    # gh api repos/Fukkatsuso/blog --jq .id
+    export REPO_ID=286989161
+    export PROJECT_NUMBER=$(gcloud projects describe ${PROJECT_ID} --format="value(projectNumber)")
+
+    gcloud services enable iamcredentials.googleapis.com sts.googleapis.com \
+      --project=${PROJECT_ID}
+
+    gcloud iam workload-identity-pools create github \
+      --project=${PROJECT_ID} \
+      --location=global \
+      --display-name="GitHub Actions"
+
+    gcloud iam workload-identity-pools providers create-oidc blog \
+      --project=${PROJECT_ID} \
+      --location=global \
+      --workload-identity-pool=github \
+      --issuer-uri="https://token.actions.githubusercontent.com" \
+      --attribute-mapping="google.subject=assertion.sub,attribute.repository_id=assertion.repository_id,attribute.ref=assertion.ref" \
+      --attribute-condition="assertion.repository_id == '${REPO_ID}' && assertion.ref == 'refs/heads/master'"
+
+    gcloud iam service-accounts add-iam-policy-binding ${IAM_ACCOUNT} \
+      --project=${PROJECT_ID} \
+      --role=roles/iam.workloadIdentityUser \
+      --member="principalSet://iam.googleapis.com/projects/${PROJECT_NUMBER}/locations/global/workloadIdentityPools/github/attribute.repository_id/${REPO_ID}"
+    ```
+
 ### GitHub の Secrets
 
-- GCP_PROJECT: プロジェクト ID
-- GCP_SA_KEY: サービスアカウントの JSON 鍵を Base64 エンコード
+- GCP_SA_EMAIL: サービスアカウントのメールアドレス（`${IAM_ACCOUNT}` の値）
+- GCP_WORKLOAD_IDENTITY_PROVIDER: Workload Identity プロバイダのリソース名
 
     ```sh
     # Cloud Shell
-    openssl base64 -in ~/${PROJECT_ID}/${SA_NAME}/key.json
+    gcloud iam workload-identity-pools providers describe blog \
+      --project=${PROJECT_ID} \
+      --location=global \
+      --workload-identity-pool=github \
+      --format="value(name)"
     ```
 
 ### GitHub へ Push
