@@ -9,6 +9,7 @@ on:
       - "og-image.config.json"
       - ".env"
       - "config.toml"
+      - "assets/**"
       - "layouts/**"
       - "themes/**"
 
