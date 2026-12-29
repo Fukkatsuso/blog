@@ -12,10 +12,13 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # Workload Identity 連携用の OIDC トークン発行に必要
 
     steps:
       - name: Checkout the repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v4.4.0
         with:
           submodules: true
 
@@ -34,7 +37,7 @@ jobs:
           echo "HUGO_VERSION=${HUGO_VERSION}" >> "${GITHUB_OUTPUT}"
 
       - name: Setup Hugo
-        uses: peaceiris/actions-hugo@v2
+        uses: peaceiris/actions-hugo@v2.6.0
         with:
           hugo-version: '${{ steps.hugo-version.outputs.HUGO_VERSION }}'
 
@@ -42,17 +45,18 @@ jobs:
         run: hugo --minify
 
       - name: Google auth
-        uses: google-github-actions/auth@v2
+        uses: google-github-actions/auth@v2.1.13
         with:
-          credentials_json: ${{ secrets.GCP_SA_KEY }}
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_SA_EMAIL }}
 
       - name: Set up Cloud SDK
-        uses: google-github-actions/setup-gcloud@v2
+        uses: google-github-actions/setup-gcloud@v2.2.1
         with:
           install_components: app-engine-go
 
       - name: Deploy to GAE
-        uses: google-github-actions/deploy-appengine@v2
+        uses: google-github-actions/deploy-appengine@v2.1.8
         with:
           deliverables: "app.yaml"
           version: 1.0
