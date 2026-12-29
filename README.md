@@ -204,6 +204,23 @@ gh actions-lock
 - 公開記事は `draft: false` にする
 - master ブランチへの Push で自動的に GAE へデプロイしてくれる
 
+### 古いビルドイメージの自動削除
+
+デプロイのたびに Artifact Registry の `gae-standard` リポジトリへビルドイメージが溜まる。
+デプロイ後は不要なので、最新 3 個だけを残して自動で削除する。
+
+初回デプロイで `gae-standard` が作られた後に、一度だけ設定する。変更するときは `cleanup-policy.json` を編集して再実行する。
+
+```sh
+gcloud artifacts repositories set-cleanup-policies gae-standard \
+  --project=${PROJECT_ID} \
+  --location=asia-northeast1 \
+  --policy=cleanup-policy.json \
+  --no-dry-run
+```
+
+反映には 1 日ほどかかる。
+
 ## 参考
 
 - [Hugo クイックスタート](https://gohugo.io/getting-started/quick-start/)
