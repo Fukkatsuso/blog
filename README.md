@@ -221,6 +221,17 @@ gcloud artifacts repositories set-cleanup-policies gae-standard \
 
 反映には 1 日ほどかかる。
 
+## GitHub Pages へデプロイ（移行中）
+
+GAE からの移行のため、master への Push で GAE と GitHub Pages の両方へデプロイしている（`.github/workflows/pages.yml`）。
+
+- Settings > Pages の Source は「GitHub Actions」にする
+- `baseURL` は Pages の設定から決まる。独自ドメインの設定を変えたら workflow を手動で再実行する
+
+    ```sh
+    gh workflow run pages.yml --ref master
+    ```
+
 ## 参考
 
 - [Hugo クイックスタート](https://gohugo.io/getting-started/quick-start/)
