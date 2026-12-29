@@ -16,6 +16,9 @@ unsafe = true
 [params]
 style = "light"
 
+[params.assets]
+css = ["css/custom.css"]
+
 [params.syntax]
 use = "none"
 
