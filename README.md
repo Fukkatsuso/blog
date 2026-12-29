@@ -37,6 +37,11 @@ or
 docker compose run --rm hugo hugo new posts/my-first-post/index.md
 ```
 
+### 公開・更新日時
+
+- 公開日時：front matter の `date` を手で調整する
+- 更新日時：git の最終コミット日時から自動で決まる（`config.toml` の `enableGitInfo`）。公開日と違う日なら「編集」の日付が記事に表示される
+
 ## OGP 画像生成
 
 1. og-image.config.json に画像生成のための設定を追記
