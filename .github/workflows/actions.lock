@@ -6,13 +6,13 @@ workflows:
     '.github/workflows/build.yml':
         - 'actions/checkout@v4.4.0'
         - 'github/gh-actions-lock@verify/v0.5.1'
-        - 'peaceiris/actions-hugo@v2.6.0'
+        - 'peaceiris/actions-hugo@v3.3.0'
     '.github/workflows/deploy.yml':
         - 'actions/checkout@v4.4.0'
         - 'google-github-actions/auth@v2.1.13'
         - 'google-github-actions/deploy-appengine@v2.1.8'
         - 'google-github-actions/setup-gcloud@v2.2.1'
-        - 'peaceiris/actions-hugo@v2.6.0'
+        - 'peaceiris/actions-hugo@v3.3.0'
     '.github/workflows/lint.yml':
         - 'actions/checkout@v4.4.0'
         - 'actions/setup-node@v4.4.0'
@@ -53,8 +53,8 @@ dependencies:
         commit: 'sha1-e427ad8a34f8676edf47cf7d7925499adf3eb74f'
         owner_id: 71461757
         repo_id: 219865964
-    'peaceiris/actions-hugo@v2.6.0':
-        ref: 'v2.6.0'
-        commit: 'sha1-16361eb4acea8698b220b76c0d4e84e1fd22c61d'
+    'peaceiris/actions-hugo@v3.3.0':
+        ref: 'v3.3.0'
+        commit: 'sha1-d1c81a15d4e6dca7086a17b9c2565cb70fd576bf'
         owner_id: 30958501
         repo_id: 187902720
