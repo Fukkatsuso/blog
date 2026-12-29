@@ -10,7 +10,7 @@ workflows:
     '.github/workflows/deploy.yml':
         - 'actions/checkout@v7.0.1'
         - 'google-github-actions/auth@v3.1.0'
-        - 'google-github-actions/deploy-appengine@v2.1.8'
+        - 'google-github-actions/deploy-appengine@v3.0.1'
         - 'google-github-actions/setup-gcloud@v2.2.1'
         - 'peaceiris/actions-hugo@v3.3.0'
     '.github/workflows/lint.yml':
@@ -43,9 +43,9 @@ dependencies:
         commit: 'sha1-9f7340860df7cdfaba9f643d21e26ff0024a5e77'
         owner_id: 71461757
         repo_id: 407242578
-    'google-github-actions/deploy-appengine@v2.1.8':
-        ref: 'v2.1.8'
-        commit: 'sha1-a343979004148afb93c94c712b467e8e9f01b06b'
+    'google-github-actions/deploy-appengine@v3.0.1':
+        ref: 'v3.0.1'
+        commit: 'sha1-54d5fc7167ec790eb0233905e3cef384221b4619'
         owner_id: 71461757
         repo_id: 308778040
     'google-github-actions/setup-gcloud@v2.2.1':
