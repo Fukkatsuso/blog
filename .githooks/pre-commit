@@ -1,0 +1,112 @@
+#!/bin/sh
+# 記事の front matter の日時を自動で更新する
+#
+# - 公開したとき（draft: true -> false、または最初から false で追加）: date を現在時刻にする
+# - 公開済みの記事の本文を変えたとき: lastmod を現在時刻にする（公開当日は除く）
+#
+# 日時を手で変えたコミットでは、その値を優先する。
+# lint や誤字の修正などで更新したくないときは SKIP_LASTMOD=1 git commit ... とする。
+#
+# 有効にする: git config core.hooksPath .githooks
+set -eu
+
+[ -z "${SKIP_LASTMOD:-}" ] || exit 0
+
+# マージなどの途中では、ほかのコミットの変更まで自分の更新として扱わない
+for ref in MERGE_HEAD CHERRY_PICK_HEAD REVERT_HEAD; do
+  ! git rev-parse -q --verify "$ref" >/dev/null || exit 0
+done
+
+git rev-parse -q --verify HEAD >/dev/null || exit 0
+
+tmp=$(mktemp -d)
+trap 'rm -f "$tmp"/*; rmdir "$tmp"' EXIT
+
+now=$(TZ=Asia/Tokyo date +%Y-%m-%dT%H:%M:%S+09:00)
+tab=$(printf '\t')
+
+# front_matter <ファイル> <キー>: 値を出力する
+front_matter() {
+  awk -v key="$2:" '
+    NR == 1 { if ($0 != "---") exit; next }
+    $0 == "---" { exit }
+    index($0, key) == 1 { sub(/^[^:]*:[ \t]*/, ""); sub(/[ \t]+$/, ""); print; exit }
+  ' "$1"
+}
+
+body() {
+  awk 'n >= 2 { print } $0 == "---" && n < 2 { n++ }' "$1"
+}
+
+# draft の指定がない記事は、Hugo では公開扱いになる
+is_draft() {
+  [ "$(front_matter "$1" draft)" = "true" ]
+}
+
+# YYYY-MM-DD... を YYYYMMDD にする
+day() {
+  printf '%s' "$1" | cut -c1-10 | tr -cd '0-9'
+}
+
+# set_front_matter <ファイル> <キー>: 現在時刻を書き込む。キーがなければ date の次の行に足す
+set_front_matter() {
+  has=$(front_matter "$1" "$2")
+  awk -v key="$2:" -v line="$2: $now" -v has="$has" '
+    $0 == "---" { n++ }
+    n == 1 && has != "" && index($0, key) == 1 { print line; next }
+    { print }
+    n == 1 && has == "" && !done && /^date:/ { print line; done = 1 }
+  ' "$1" >"$tmp/out"
+  cat "$tmp/out" >"$1"
+}
+
+git -c core.quotePath=false diff --cached --name-status -M --diff-filter=AMR HEAD -- 'content/posts/' >"$tmp/changes"
+
+while IFS="$tab" read -r status old new; do
+  path=${new:-$old}
+  case "$path" in
+    *.md) ;;
+    *) continue ;;
+  esac
+
+  git show ":$path" >"$tmp/new"
+  [ "$(head -n 1 "$tmp/new")" = "---" ] || continue
+  ! is_draft "$tmp/new" || continue
+
+  key=""
+  if [ "$status" = "A" ]; then
+    key="date"
+  else
+    git show "HEAD:$old" >"$tmp/old"
+    if is_draft "$tmp/old"; then
+      key="date"
+    else
+      body "$tmp/old" >"$tmp/old_body"
+      body "$tmp/new" >"$tmp/new_body"
+      published=$(day "$(front_matter "$tmp/new" date)")
+      if ! cmp -s "$tmp/old_body" "$tmp/new_body" &&
+        [ "$(day "$now")" -gt "${published:-0}" ]; then
+        key="lastmod"
+      fi
+    fi
+    # 手で変えた値は上書きしない
+    [ -z "$key" ] || [ "$(front_matter "$tmp/old" "$key")" = "$(front_matter "$tmp/new" "$key")" ] || key=""
+  fi
+  [ -n "$key" ] || continue
+
+  # git commit <ファイル> では一時的な index が使われ、書き換えると本来の index とずれる
+  case "${GIT_INDEX_FILE:-}" in
+    *next-index-*)
+      echo "記事の日時を更新するため、git add してからファイル名を付けずに git commit してください: $path" >&2
+      exit 1
+      ;;
+  esac
+
+  # ステージ済みの内容と作業ツリーを別々に書き換え、ステージしていない変更を巻き込まない
+  mode=$(git ls-files -s -- "$path" | cut -d' ' -f1)
+  set_front_matter "$tmp/new" "$key"
+  blob=$(git hash-object -w "$tmp/new" --no-filters)
+  git update-index --cacheinfo "$mode,$blob,$path"
+  [ ! -f "$path" ] || set_front_matter "$path" "$key"
+  echo "$path: $key を $now に更新"
+done <"$tmp/changes"

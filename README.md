@@ -37,6 +37,26 @@ or
 docker compose run --rm hugo hugo new posts/my-first-post/index.md
 ```
 
+### 作成・更新日時の自動更新
+
+コミット時に、front matter の日時を pre-commit フック（`.githooks/pre-commit`）で更新する。clone したら一度だけ有効にする。
+
+```sh
+git config core.hooksPath .githooks
+```
+
+- 公開したとき（`draft: false` にしたとき）：`date` を現在時刻にする
+- 公開済みの記事の本文を変えたとき：`lastmod` を現在時刻にする（公開当日は除く）
+- 日時を手で変えたコミットでは、その値を優先する
+
+lint や誤字の修正などで更新したくないときは、`SKIP_LASTMOD=1` を付ける。
+
+```sh
+SKIP_LASTMOD=1 git commit -m "fix typo"
+```
+
+GitHub の画面上で編集した場合は、フックが動かないので手で更新する。
+
 ## OGP 画像生成
 
 1. og-image.config.json に画像生成のための設定を追記
