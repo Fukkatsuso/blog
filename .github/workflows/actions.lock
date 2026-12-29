@@ -9,7 +9,7 @@ workflows:
         - 'peaceiris/actions-hugo@v3.3.0'
     '.github/workflows/deploy.yml':
         - 'actions/checkout@v7.0.1'
-        - 'google-github-actions/auth@v2.1.13'
+        - 'google-github-actions/auth@v3.1.0'
         - 'google-github-actions/deploy-appengine@v2.1.8'
         - 'google-github-actions/setup-gcloud@v2.2.1'
         - 'peaceiris/actions-hugo@v3.3.0'
@@ -38,9 +38,9 @@ dependencies:
         commit: 'sha1-5fa07d19c267d19e29f4341f10fdf7f516375038'
         owner_id: 9919
         repo_id: 1217640442
-    'google-github-actions/auth@v2.1.13':
-        ref: 'v2.1.13'
-        commit: 'sha1-c200f3691d83b41bf9bbd8638997a462592937ed'
+    'google-github-actions/auth@v3.1.0':
+        ref: 'v3.1.0'
+        commit: 'sha1-9f7340860df7cdfaba9f643d21e26ff0024a5e77'
         owner_id: 71461757
         repo_id: 407242578
     'google-github-actions/deploy-appengine@v2.1.8':

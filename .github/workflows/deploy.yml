@@ -45,7 +45,7 @@ jobs:
         run: hugo --minify
 
       - name: Google auth
-        uses: google-github-actions/auth@v2.1.13
+        uses: google-github-actions/auth@v3.1.0
         with:
           workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ secrets.GCP_SA_EMAIL }}
