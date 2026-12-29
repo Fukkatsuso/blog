@@ -34,5 +34,24 @@ bio = "23 卒インフラエンジニア"
 twitter = "fukkatsuso"
 github = "fukkatsuso"
 
+# 関連記事の選び方。同じタグを最優先し、次にカテゴリー、公開年の近さで選ぶ
+[related]
+includeNewer = true # 自分より新しい記事も候補にする
+threshold = 20
+toLower = true
+
+[[related.indices]]
+name = "tags"
+weight = 100
+
+[[related.indices]]
+name = "categories"
+weight = 40
+
+[[related.indices]]
+name = "date"
+weight = 10
+pattern = "2006"
+
 [services.googleAnalytics]
 id = 'G-93NZETNBPJ'
