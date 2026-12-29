@@ -1,0 +1,12 @@
+{{- /* 関連記事。選び方は config.toml の [related] で調整する */ -}}
+{{- $related := where site.RegularPages "Section" .Section -}}
+{{- with $related.Related . | first 3 -}}
+<section class="article related">
+    <h2 class="title">関連記事</h2>
+    <ul>
+        {{- range . -}}
+        <li><a class="link" href="{{- .RelPermalink -}}">{{- .Title -}}</a>{{- with .Date }} <span class="date">{{- .Format "2006-01-02" -}}</span>{{- end -}}</li>
+        {{- end -}}
+    </ul>
+</section>
+{{- end -}}
