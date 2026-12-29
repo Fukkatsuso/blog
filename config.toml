@@ -26,5 +26,13 @@ use = "none"
 showCategories = true
 showTags = true
 
+[params.profile]
+enable = true
+avatar = "/icon.png"
+name = "復活草"
+bio = "23 卒インフラエンジニア"
+twitter = "fukkatsuso"
+github = "fukkatsuso"
+
 [services.googleAnalytics]
 id = 'G-93NZETNBPJ'
